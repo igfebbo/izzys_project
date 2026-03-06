@@ -32,12 +32,16 @@ my_spike_pipeline/
 ## 🚀 Quickstart
 
 1. Clone the repo
-2. Create a virtual environment and activate it
-3. Install dependencies:
-
-```bash
-pip install -r requirements.txt
-```
+2. **Environment Setup**:
+   - **Option A (Recommended):** Recreate the exact `spike_pipeline` conda environment:
+     ```bash
+     conda env create -f environment.yml
+     conda activate spike_pipeline
+     ```
+   - **Option B (Pip):** Install via requirements.txt:
+     ```bash
+     pip install -r requirements.txt
+     ```
 
 4. Update config.yaml with your session metadata.
 5. Run the pipeline:
