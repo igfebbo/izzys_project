@@ -1,0 +1,18 @@
+Highly Selective Clusters (|TSI| > 0.5)
+========================================
+
+Mouse: if44
+Rough-selective  (>0.5): [19, 26, 76, 85, 123, 129, 134]
+Smooth-selective (<-0.5): [1, 71, 93]
+
+Mouse: if46
+Rough-selective  (>0.5): [9, 10, 12, 20, 36, 38, 48, 49, 52, 55, 64, 74, 75, 93, 130, 156, 160, 166, 179, 193]
+Smooth-selective (<-0.5): [2, 7, 8, 19, 46, 80, 106, 112, 147, 149]
+
+Mouse: if47
+Rough-selective  (>0.5): [26, 48, 69, 147]
+Smooth-selective (<-0.5): [25, 27, 42, 43, 85, 94, 97, 103, 104, 116, 119, 155, 159]
+
+Mouse: if48
+Rough-selective  (>0.5): [39, 110, 117]
+Smooth-selective (<-0.5): [42, 57, 94, 111]
