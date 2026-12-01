@@ -22,12 +22,17 @@ def preprocess_recording(recording, params):
     # auto_bad_channel_ids will be strings (e.g., 'CH23')
     auto_bad_channel_ids, channel_labels = spre.detect_bad_channels(recording, method="coherence+psd")
     
-    # manual_bad_channel_ids are integers from impedance (e.g., 22)
-    manual_indices = params['preprocessing'].get('bad_channel_ids', [])
-    
-    # Convert manual indices to the recording's actual channel IDs
-    all_channel_ids = recording.get_channel_ids()
-    manual_bad_ids = [all_channel_ids[i] for i in manual_indices if i < len(all_channel_ids)]
+    # Manual bad channels (from impedance XML and/or config) are channel IDs, e.g. 'CH23'
+    manual_bad_ids = list(params['preprocessing'].get('bad_channel_ids', []))
+
+    # Fail loudly if any ID is not in this recording (naming mismatch, wrong probe map,
+    # or an old-style integer index in config.yaml) instead of silently skipping it
+    all_channel_ids = [str(c) for c in recording.get_channel_ids()]
+    unknown = [c for c in manual_bad_ids if str(c) not in all_channel_ids]
+    if unknown:
+        raise ValueError(
+            f"Bad channel IDs not found in recording: {unknown}. "
+            f"Expected IDs like {all_channel_ids[:3]}...")
     
     # Merge them (using set to remove duplicates)
     bad_channel_ids = list(set(list(auto_bad_channel_ids) + list(manual_bad_ids)))

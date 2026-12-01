@@ -13,7 +13,12 @@ PROBE_MAP = {
 }
 
 def parse_impedance_xml(xml_path, threshold=1e6):
-    """Returns a list of channel indices with impedance magnitude above threshold."""
+    """Returns channel IDs (e.g. 'CH23') with impedance magnitude above threshold.
+
+    Uses the XML 'name' attribute, which matches Open Ephys channel IDs directly,
+    rather than the 0-based 'number' attribute, so no index arithmetic is needed
+    and the result does not depend on channel order in the recording.
+    """
     if not xml_path or not os.path.exists(xml_path):
         return []
     
@@ -25,9 +30,9 @@ def parse_impedance_xml(xml_path, threshold=1e6):
         for headstage in root.findall('HEADSTAGE'):
             for channel in headstage.findall('CHANNEL'):
                 mag = float(channel.get('magnitude', 0))
-                num = int(channel.get('number'))
+                name = channel.get('name')
                 if mag > threshold:
-                    bad_channels.append(num)
+                    bad_channels.append(name)
         return bad_channels
     except Exception as e:
         print(f"[WARNING] Could not parse impedance XML: {e}")
