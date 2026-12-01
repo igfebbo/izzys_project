@@ -24,7 +24,7 @@ try:
     params = io_utils.load_config(config_path)
     params = io_utils.enrich_with_paths(params)
     
-    print(f"Loading recording from {params['data_path']}...")
+    print(f"Loading recording from {params['recording_path']}...")
     recording = io_utils.load_recording(params)
     print(f"Recording loaded: {recording}")
 

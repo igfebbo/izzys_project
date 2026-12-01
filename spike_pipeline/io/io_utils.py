@@ -62,7 +62,7 @@ def enrich_with_paths(params):
     print(f"[DEBUG] Metadata path: {metadata_path}")
     
     # Update params with paths
-    params['data_path'] = str(base_path)
+    params['recording_path'] = str(base_path)  # experiment<N>/recording<M> folder, not the whole session
     params['output_path'] = str(save_path) # Override config output_path with dynamic path
     params['conditions'] = metadata.get('conditions')
     
@@ -129,7 +129,7 @@ def load_custom_probe(path):
     return probe
 
 def load_recording(params):
-    recording = read_openephys(params['data_path'])
+    recording = read_openephys(params['recording_path'])
 
     probe_path = params.get('probe_path')
     if probe_path:
