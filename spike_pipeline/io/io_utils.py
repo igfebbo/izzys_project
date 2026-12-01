@@ -154,3 +154,21 @@ def save_sorting(sorting, params):
     os.makedirs(output_folder, exist_ok=True)
     sorting.save(folder=output_folder, format='numpy_folder', overwrite=True)
 
+
+# Files/folders Phy creates when a folder is opened ('.phy', 'phy.log') or saved
+# ('cluster_info.tsv'). A fresh export_to_phy output contains none of them.
+PHY_SESSION_MARKERS = ['.phy', 'phy.log', 'cluster_info.tsv']
+
+def check_phy_folder_overwritable(phy_folder):
+    """Stop if phy_folder has been opened in Phy, to protect manual curation.
+
+    A folder that was exported but never opened is safe to overwrite.
+    """
+    found = [m for m in PHY_SESSION_MARKERS if os.path.exists(os.path.join(phy_folder, m))]
+    if found:
+        raise RuntimeError(
+            f"Refusing to overwrite {phy_folder}: it has been opened in Phy "
+            f"(found {found}) and may contain manual curation.\n"
+            f"To re-export, rename it first, e.g.:\n"
+            f"  mv '{phy_folder}' '{phy_folder}_curated_YYYY-MM-DD'")
+

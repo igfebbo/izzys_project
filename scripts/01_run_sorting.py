@@ -23,7 +23,12 @@ try:
     config_path = os.path.join(project_root, "configs", "config.yaml")
     params = io_utils.load_config(config_path)
     params = io_utils.enrich_with_paths(params)
-    
+
+    # Check now, not after sorting: stop if the Phy export at the end would
+    # overwrite a folder that has already been curated
+    phy_output_folder = os.path.join(params['output_path'], 'phy_output')
+    io_utils.check_phy_folder_overwritable(phy_output_folder)
+
     print(f"Loading recording from {params['recording_path']}...")
     recording = io_utils.load_recording(params)
     print(f"Recording loaded: {recording}")
@@ -82,8 +87,9 @@ try:
     print("Exporting to Phy for Manual Curation...")
     from spikeinterface.exporters import export_to_phy
     
-    phy_output_folder = os.path.join(params['output_path'], 'phy_output')
     if os.path.exists(phy_output_folder):
+        # Re-check in case the folder was opened in Phy while this script was running
+        io_utils.check_phy_folder_overwritable(phy_output_folder)
         shutil.rmtree(phy_output_folder)
     
     # Export WITHOUT expensive PCA (compute_pc_features=False)
