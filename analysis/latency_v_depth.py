@@ -5,11 +5,12 @@ import numpy as np
 import seaborn as sns
 
 # --- Define Exclusion List (Manual Curation) and probe shift ---
-exclude_cids = [39, 83, 93, 111, 38, 55, 70, 114, 159, 165]
-shift = 60  # Global shift (+60um means the brain surface is 60um down the probe)
+exclude_cids = []
+shift = 0       # Update once layer alignment is confirmed from histology
+max_yc = 1425.0  # Maximum yc value in probe map (tip = yc~0, top = yc=1425)
 
 # Load the data
-file_path = "/home/izzy/data/results_plots/cortex/if46_day_2_laser_results.pkl"
+file_path = "/home/izzy/data/results_plots/cortex/if53_day_1_laser_results.pkl"
 with open(file_path, 'rb') as f:
     data = pickle.load(f)
 
@@ -30,7 +31,7 @@ for cid, info in data.items():
             plot_rows.append({
                 'cid': cid, 
                 'depth': depth,
-                'cortical_depth': depth - shift,
+                'cortical_depth': (max_yc - depth) - shift,
                 'avg_latency': avg_lat,
                 'avg_peak_hz': np.mean(peaks)
             })
@@ -45,9 +46,7 @@ removed_count = original_count - len(df)
 
 print(f"Removed {removed_count} manually curated clusters. {len(df)} clusters remaining.")
 
-# 3. Define Layers based strictly on Table + 60um Global Shift
-shift = 60
-
+# 3. Define Layers based strictly on Table
 # Base table values (0-1366um)
 # L6 total is 1006 to 1366. L6a is the top 80% (288um), L6b is the bottom 20% (72um).
 atlas_layers = [
@@ -110,7 +109,7 @@ plt.grid(True, linestyle=':', alpha=0.3, zorder=1)
 plt.tight_layout()
 
 # 5. Save the final products
-save_path = "/home/izzy/data/results_plots/cortex/opto_layer_map_color.png"
+save_path = "/home/izzy/data/results_plots/cortex/if53_day_1_opto_layer_map.png"
 plt.savefig(save_path, dpi=300, bbox_inches='tight')
 
 print(f"Final plot saved: {save_path}")
@@ -120,7 +119,7 @@ plt.show()
 
 # 6. Print Summary Table to Terminal
 print("\n" + "="*50)
-print(f"RESPONSIVE CLUSTERS (if46 Day 2 | Shift: +{shift}µm)")
+print(f"RESPONSIVE CLUSTERS (if53 Day 1 | Shift: +{shift}µm)")
 print("="*50)
 
 # Sort by depth so the list matches the vertical order of your plot

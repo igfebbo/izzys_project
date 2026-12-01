@@ -99,8 +99,8 @@ resp_win_duration = abs(analysis_win[1]) # duration of response window in second
 
 # ---mice to analyze---
 MICE = [
-    dict(mouse="if46", day=2, target_stims=['orange']),
-    #dict(mouse="if47", day=1, target_stims=['orange']),
+    #dict(mouse="if53", day=1, target_stims=['orange']),
+    dict(mouse="if54", day=1, target_stims=['orange'], analysis=2),
     #dict(mouse="if48", day=1, target_stims=['orange']),
 ]
 
@@ -112,15 +112,16 @@ for m in MICE:
     mouse = m['mouse']
     day = m['day']
     target_list = m['target_stims']
+    analysis = m.get('analysis', 1)
     laser_block_indices = []
 
     # Use the local path discovered earlier
-    spike_matrices_path = f"/home/izzy/data/{mouse}/day_{day}/analysis_1/{mouse}_day_{day}_SpikeMatrices.mat"
+    spike_matrices_path = f"/home/izzy/data/{mouse}/day_{day}/analysis_{analysis}/{mouse}_day_{day}_SpikeMatrices.mat"
     if not os.path.exists(spike_matrices_path):
         # Fallback to the multiverse path if local path is not found (though research suggests /home/izzy/data works)
-        spike_matrices_path = f"/mnt/multiverse/homes/izzy/data/{mouse}/day_{day}/analysis_1/{mouse}_day_{day}_SpikeMatrices_v7.3.mat"
-    
-    assert os.path.exists(spike_matrices_path), f"SpikeMatrices.mat not found for {mouse} day {day} analysis 1"
+        spike_matrices_path = f"/mnt/multiverse/homes/izzy/data/{mouse}/day_{day}/analysis_{analysis}/{mouse}_day_{day}_SpikeMatrices_v7.3.mat"
+
+    assert os.path.exists(spike_matrices_path), f"SpikeMatrices.mat not found for {mouse} day {day} analysis {analysis}"
 
     with h5py.File(spike_matrices_path, 'r') as f:
         sm = f['SpikeMatrices']

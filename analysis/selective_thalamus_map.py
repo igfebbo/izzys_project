@@ -7,12 +7,12 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import ListedColormap, LinearSegmentedColormap
 
 # --- 1. Settings ---
-ROI = 'if31_if33_VPM'
+ROI = 'if53_if54_cortex'
 PKL_FILES = [
-    "/home/izzy/data/if31/day_1/analysis_1/if31_TSI_full_trial_FDR_0.01.pkl",
-    "/home/izzy/data/if33/day_1/analysis_1/if33_TSI_full_trial_FDR_0.01.pkl"
+    "/home/izzy/data/if53/day_1/analysis_1/if53_TSI_Cortex_FDR_0.05.pkl",
+    "/home/izzy/data/if54/day_1/analysis_2/if54_TSI_Cortex_FDR_0.05.pkl",
 ]
-SAVE_PATH = f"/home/izzy/data/results_plots/thalamus/{ROI}_Population_Selectivity.png"
+SAVE_PATH = f"/home/izzy/data/results_plots/cortex/{ROI}_Population_Selectivity.png"
 
 # Poster Palette
 EXT_NAVY = '#0E2346'

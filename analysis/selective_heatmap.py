@@ -7,18 +7,25 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import ListedColormap, LinearSegmentedColormap
 
 # --- 1. Load Data ---
-MOUSE = "if46"
-DAY = 2
-PKL_PATH = f"/home/izzy/data/{MOUSE}/day_{DAY}/analysis_1/{MOUSE}_TSI_full_trial_consecbins_aligned.pkl"
-OUTPUT_PATH = f"/home/izzy/data/results_plots/cortex/{MOUSE}_day_{DAY}_laminar_texture_map_consecbins.png"
+PKL_FILES = [
+    "/home/izzy/data/if53/day_1/analysis_1/if53_TSI_Cortex_FDR_0.05_inverted_aligned.pkl",
+    "/home/izzy/data/if54/day_1/analysis_2/if54_TSI_Cortex_FDR_0.05_inverted_aligned.pkl",
+]
+OUTPUT_PATH = "/home/izzy/data/results_plots/cortex/if53_if54_laminar_texture_map.png"
 
-with open(PKL_PATH, "rb") as f:
-    data = pickle.load(f)
+cluster_dict = {}
+meta = None
+for pkl_path in PKL_FILES:
+    with open(pkl_path, "rb") as f:
+        data = pickle.load(f)
+    if meta is None:
+        meta = data['metadata']
+    mouse_id = data['mouse']
+    for cid, info in data['cluster_data'].items():
+        cluster_dict[f"{mouse_id}_{cid}"] = info
 
-meta = data['metadata']
 bin_ms = meta['bin_ms']
 win_start = meta['analysis_win'][0]
-cluster_dict = data['cluster_data']
 
 # Poster Palette
 EXT_NAVY = '#0E2346'

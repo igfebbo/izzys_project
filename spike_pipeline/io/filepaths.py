@@ -70,4 +70,4 @@ def file_paths(mouse_id, day, experiment, recording, excel_file_path):
     else:
         print("Data folder does not exist at the specified path.")
 
-    return ksort_path, continuous_path, ttl_folder_path, data_path, save_path, metadata_path, metadata
+    return ksort_path, continuous_path, ttl_folder_path, data_path, save_path, metadata_path, metadata, base_path

@@ -1,14 +1,15 @@
 import pickle
 import os
 
-file_path = "/home/izzy/data/if46/day_2/analysis_1/if46_TSI_full_trial_consecbins.pkl"
+file_path = "/home/izzy/data/if54/day_1/analysis_2/if54_TSI_Cortex_FDR_0.05.pkl"
 
 # 1. Load the existing data
 with open(file_path, 'rb') as f:
     data = pickle.load(f)
 
 # 2. Define your alignment parameters
-shift = 60
+shift = 0       # Update once layer alignment is confirmed from histology
+max_yc = 1425.0  # Maximum yc value in probe map (tip = yc~0, top = yc=1425)
 atlas_layers = [
     {"name": "L1",   "top": 0,    "bottom": 141},
     {"name": "L2/3", "top": 141,  "bottom": 419},
@@ -20,7 +21,7 @@ atlas_layers = [
 ]
 
 def get_layer_name(p_depth):
-    c_depth = p_depth - shift
+    c_depth = (max_yc - p_depth) - shift
     
     # --- Option 1: Catch superficial clusters ---
     # If c_depth is negative, it's above our 0-point, call it L1
@@ -35,12 +36,12 @@ def get_layer_name(p_depth):
 
 # 3. Inject the new metadata
 for cid, info in data['cluster_data'].items():
-    c_depth = info['depth'] - shift
+    c_depth = (max_yc - info['depth']) - shift
     info['cortical_depth'] = c_depth
     info['layer'] = get_layer_name(info['depth'])
 
 # 4. Save the updated file
-save_path = file_path.replace(".pkl", "_aligned.pkl")
+save_path = file_path.replace(".pkl", "_inverted_aligned.pkl")
 with open(save_path, 'wb') as f:
     pickle.dump(data, f)
 

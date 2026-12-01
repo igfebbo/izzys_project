@@ -65,9 +65,9 @@ analysis_win = (-1.0, 6.0)   # EXPANDED: Full 7s window (-1 to 6s)
 
 # ---mice to analyze (Cortical)---
 MICE = [
-    dict(mouse="if46", day=2, target_stims=['rough', 'smooth']),
-    dict(mouse="if47", day=1, target_stims=['rough', 'smooth']),
-    dict(mouse="if48", day=1, target_stims=['rough', 'smooth']),
+    dict(mouse="if53", day=1, target_stims=['rough', 'smooth']),
+    dict(mouse="if54", day=1, target_stims=['rough', 'smooth'], analysis=2),
+    #dict(mouse="if48", day=1, target_stims=['rough', 'smooth']),
 ]
 
 # ---master storage for all results---
@@ -77,13 +77,14 @@ all_session_results = {}
 for m in MICE:
     mouse = m['mouse']
     day = m['day']
+    analysis = m.get('analysis', 1)
     # Use the local path discovered earlier
-    spike_matrices_path = f"/home/izzy/data/{mouse}/day_{day}/analysis_1/{mouse}_day_{day}_SpikeMatrices.mat"
+    spike_matrices_path = f"/home/izzy/data/{mouse}/day_{day}/analysis_{analysis}/{mouse}_day_{day}_SpikeMatrices.mat"
     if not os.path.exists(spike_matrices_path):
         # Fallback to the multiverse path if local path is not found (though research suggests /home/izzy/data works)
-        spike_matrices_path = f"/mnt/multiverse/homes/izzy/data/{mouse}/day_{day}/analysis_1/{mouse}_day_{day}_SpikeMatrices_v7.3.mat"
-    
-    assert os.path.exists(spike_matrices_path), f"SpikeMatrices.mat not found for {mouse} day {day} analysis 1"
+        spike_matrices_path = f"/mnt/multiverse/homes/izzy/data/{mouse}/day_{day}/analysis_{analysis}/{mouse}_day_{day}_SpikeMatrices_v7.3.mat"
+
+    assert os.path.exists(spike_matrices_path), f"SpikeMatrices.mat not found for {mouse} day {day} analysis {analysis}"
 
     with h5py.File(spike_matrices_path, 'r') as f:
         sm = f['SpikeMatrices']
@@ -288,7 +289,7 @@ for m in MICE:
                 d = cluster_spike_data[cid]
                 cluster_data[cid].update({'bin_tsi_details': d['bin_tsi_details'], 'overall_mean_tsi': d['overall_mean_tsi']})
 
-        save_path = f"/home/izzy/data/{mouse}/day_{day}/analysis_1/{mouse}_TSI_Cortex_FDR_0.05.pkl"
+        save_path = f"/home/izzy/data/{mouse}/day_{day}/analysis_{analysis}/{mouse}_TSI_Cortex_FDR_0.05.pkl"
         with open(save_path, "wb") as f_out:
             pickle.dump({'mouse': mouse, 'cluster_data': cluster_data, 'metadata': {'bin_ms': bin_ms, 'fs': fs, 'analysis_win': analysis_win}}, f_out)
         print(f"Success! Saved results to {save_path}")

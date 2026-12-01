@@ -1,14 +1,14 @@
 # === config.yaml ===
 user: izzy
 metadata_filename: Mouse_Bible.xlsx
-mouse_id: if31
+mouse_id: if54
 day: 1
 experiment: 1
-recording: 1
+recording: 2
 
 preprocessing:
   filter: true
   freq_min: 300
   freq_max: 6000
 postprocessing:
-  min_firing_rate: 0.1
+  min_firing_rate: 0.00

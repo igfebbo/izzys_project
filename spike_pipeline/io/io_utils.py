@@ -43,7 +43,7 @@ def enrich_with_paths(params):
     metadata_filename = params.get('metadata_filename', 'metadata.xlsx')
     excel_file_path = f"/mnt/multiverse/homes/{user}/data/{metadata_filename}"
 
-    ksort, continuous, ttl, data_path, save_path, metadata_path, metadata = file_paths(
+    ksort, continuous, ttl, data_path, save_path, metadata_path, metadata, base_path = file_paths(
         mouse_id=params['mouse_id'],
         day=params['day'],
         experiment=params['experiment'],
@@ -56,12 +56,13 @@ def enrich_with_paths(params):
     print(f"[DEBUG] Kilosort path: {ksort}")
     print(f"[DEBUG] Continuous path: {continuous}")
     print(f"[DEBUG] TTL folder path: {ttl}")
-    print(f"[DEBUG] Data path: {data_path}")
+    print(f"[DEBUG] Data path (top-level): {data_path}")
+    print(f"[DEBUG] Recording path (base_path): {base_path}")
     print(f"[DEBUG] Save path (Results): {save_path}")
     print(f"[DEBUG] Metadata path: {metadata_path}")
     
     # Update params with paths
-    params['data_path'] = str(data_path)
+    params['data_path'] = str(base_path)
     params['output_path'] = str(save_path) # Override config output_path with dynamic path
     params['conditions'] = metadata.get('conditions')
     
