@@ -17,3 +17,23 @@ venv/
 # OS files
 .DS_Store
 Thumbs.db
+# Data and large outputs: never commit (raw data lives on /mnt/multiverse)
+*.dat
+*.bin
+*.npy
+*.npz
+*.pkl
+*.mat
+*.h5
+kilosort4_output/
+*_output/
+
+# Figures
+*.png
+*.pdf
+*.svg
+
+# Backups and scratch
+*.bak
+*.asv
+highly_selective_clusters.txt
