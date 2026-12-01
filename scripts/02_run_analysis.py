@@ -43,29 +43,34 @@ try:
     print("Loading curated sorting...")
     sorting_phy = si.read_phy(phy_output_folder) # Load all units first
     
-    # 2b. Explicitly filter based on cluster_info.tsv 'good' labels
+    # 2b. Select every unit NOT labelled noise by eye.
+    # Labelling convention: in Phy only 'good' or 'noise' is assigned by eye; 'mua' is the
+    # OUTPUT of the spatial filter below. Re-reading 'mua' units here makes this script give
+    # the same result however many times it is run, and lets a looser threshold promote
+    # units back to 'good'.
     cluster_info_path = os.path.join(phy_output_folder, 'cluster_info.tsv')
     if not os.path.exists(cluster_info_path):
         print(f"Error: {cluster_info_path} not found.")
         exit(1)
-        
+
     df_info = pd.read_csv(cluster_info_path, sep='\t')
     id_col = 'cluster_id' if 'cluster_id' in df_info.columns else 'id'
-    good_ids_tsv = df_info[df_info['group'] == 'good'][id_col].astype(int).tolist()
-    
+    candidate_groups = ['good', 'mua']
+    candidate_ids_tsv = df_info[df_info['group'].isin(candidate_groups)][id_col].astype(int).tolist()
+
     # Intersect with available IDs in the sorting
     sorting_ids = sorting_phy.unit_ids
-    good_ids = [cid for cid in good_ids_tsv if cid in sorting_ids]
-    
-    print(f"Total curated 'good' units found in TSV: {len(good_ids_tsv)}")
-    print(f"Units actually present in sorting: {len(good_ids)}")
-    
-    if len(good_ids_tsv) != len(good_ids):
-        missing = set(good_ids_tsv) - set(good_ids)
-        print(f"Note: {len(missing)} 'good' units from TSV were not found in the sorting object (IDs: {sorted(list(missing))[:10]}...)")
-    
-    # Select available good units
-    sorting_curated = sorting_phy.select_units(good_ids)
+    candidate_ids = [cid for cid in candidate_ids_tsv if cid in sorting_ids]
+
+    print(f"Units labelled good or mua (not noise) in TSV: {len(candidate_ids_tsv)}")
+    print(f"Units actually present in sorting: {len(candidate_ids)}")
+
+    if len(candidate_ids_tsv) != len(candidate_ids):
+        missing = set(candidate_ids_tsv) - set(candidate_ids)
+        print(f"Note: {len(missing)} units from TSV were not found in the sorting object (IDs: {sorted(list(missing))[:10]}...)")
+
+    # Select available candidate units
+    sorting_curated = sorting_phy.select_units(candidate_ids)
     
     print(f"Successfully loaded {len(sorting_curated.unit_ids)} units into SpikeInterface for analysis.")
     
@@ -112,12 +117,17 @@ try:
                 
         merged = cluster_info.merge(new_data, on=id_col, how='left')
 
-        # Demote units that failed spatial filters from 'good' to 'mua'
-        if len(bad_ids_spatial) > 0:
-            print(f"Demoting {len(bad_ids_spatial)} units to 'mua' due to spatial filter failure.")
-            # Ensure ID types match for the check
-            merged_ids = merged[id_col].astype(type(bad_ids_spatial[0]))
-            merged.loc[merged_ids.isin(bad_ids_spatial), 'group'] = 'mua'
+        # Assign labels from the spatial filter: pass -> 'good', fail -> 'mua'.
+        # Only units that went into the spatial analysis are touched; 'noise' is never changed.
+        merged_ids = merged[id_col].astype(int)
+        passed = set(int(u) for u in good_ids_spatial)
+        failed = set(int(u) for u in bad_ids_spatial)
+        n_promoted = ((merged['group'] == 'mua') & merged_ids.isin(passed)).sum()
+        n_demoted = ((merged['group'] == 'good') & merged_ids.isin(failed)).sum()
+        merged.loc[merged_ids.isin(passed), 'group'] = 'good'
+        merged.loc[merged_ids.isin(failed), 'group'] = 'mua'
+        print(f"Spatial QC: {len(passed)} good, {len(failed)} mua "
+              f"(changes vs previous labels: {n_demoted} good->mua, {n_promoted} mua->good)")
         
         # --- FULL SYNC: Ensure cluster_group.tsv matches cluster_info.tsv ---
         cluster_group_path = os.path.join(phy_output_folder, 'cluster_group.tsv')
