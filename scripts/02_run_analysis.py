@@ -35,6 +35,17 @@ try:
     if os.path.exists(baked_folder):
         print("Loading recording...")
         recording = si.load_extractor(baked_folder)
+        # The baked recording can contain every recording of the session (one SpikeInterface
+        # segment each); 01 sorted only config 'recording'. Select the same one, as 01 does.
+        n_segments = recording.get_num_segments()
+        if n_segments > 1:
+            segment_index = int(params["recording"]) - 1
+            if not 0 <= segment_index < n_segments:
+                raise ValueError(f"config recording {params['recording']} -> segment {segment_index}, "
+                                 f"but the baked recording has {n_segments} segments")
+            recording = recording.select_segments([segment_index])
+            print(f"Baked recording has {n_segments} segments; using segment {segment_index} "
+                  f"(recording {params['recording']}), as sorted by 01.")
     else:
         print("Error: Preprocessed recording data not found. Please re-run Step 01.")
         exit(1)
