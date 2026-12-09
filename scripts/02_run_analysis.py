@@ -42,7 +42,23 @@ try:
     # 2. Load Sorting (Phy)
     print("Loading curated sorting...")
     sorting_phy = si.read_phy(phy_output_folder) # Load all units first
-    
+
+    # read_phy() names units by their SpikeInterface id, NOT the Phy cluster_id shown in Phy and used
+    # in cluster_info.tsv / cluster_group.tsv (the SI export renumbers clusters; mapping in
+    # cluster_si_unit_ids.tsv). The Phy id is kept in the 'original_cluster_id' property.
+    # Rename units to Phy ids so every selection and label below refers to the right cluster.
+    phy_ids = [int(c) for c in sorting_phy.get_property("original_cluster_id")]
+    assert len(set(phy_ids)) == len(phy_ids), "duplicate Phy cluster ids in read_phy output"
+    sorting_phy = sorting_phy.rename_units(phy_ids)
+
+    # Safety check: each unit's spike count must equal Phy's own count for that cluster_id
+    n_phy = pd.read_csv(os.path.join(phy_output_folder, "cluster_info.tsv"), sep="\t") \
+              .set_index("cluster_id")["n_spikes"]
+    bad = [u for u in sorting_phy.unit_ids
+           if len(sorting_phy.get_unit_spike_train(u)) != int(n_phy.loc[u])]
+    if bad:
+        raise ValueError(f"Spike counts do not match cluster_info.tsv for clusters {bad[:10]}")
+
     # 2b. Select every unit NOT labelled noise by eye.
     # Labelling convention: in Phy only 'good' or 'noise' is assigned by eye; 'mua' is the
     # OUTPUT of the spatial filter below. Re-reading 'mua' units here makes this script give
