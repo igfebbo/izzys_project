@@ -37,3 +37,4 @@ kilosort4_output/
 *.bak
 *.asv
 highly_selective_clusters.txt
+scripts/rerun_logs/
