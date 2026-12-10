@@ -1,10 +1,10 @@
 # === config.yaml ===
 user: izzy
 metadata_filename: Mouse_Bible.xlsx
-mouse_id: if54
+mouse_id: if44
 day: 1
 experiment: 1
-recording: 2
+recording: 1
 
 preprocessing:
   filter: true
